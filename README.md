@@ -2,111 +2,109 @@
 
 ## Project overview
 
-This project profiles UCI's Online Retail transactions, applies conservative and reproducible cleaning rules, preserves the source CSV, logs each transformation, and validates the cleaned output. The executed notebook generates every cleaned dataset and report in this repository.
+This project performs reproducible initial profiling, evidence-backed data cleaning, transformation logging, and programmatic structural validation on retail order transactions using Python and pandas. All cleaned datasets and audit reports are generated directly by executing [notebooks/data_cleaning_validation.ipynb](notebooks/data_cleaning_validation.ipynb) without modifying the preserved raw source file.
 
-## Dataset and attribution
+## Dataset source
 
-The requested assignment file was not available locally. With user approval, this project uses the public **Online Retail** dataset (UCI Machine Learning Repository, dataset 352), created by Daqing Chen.
+The raw dataset is stored locally at `data/raw/retail_orders_raw.csv`, sourced from the public **Online Retail** dataset in the UCI Machine Learning Repository (Dataset ID 352), created by Daqing Chen:
 
-- Dataset page: <https://archive.ics.uci.edu/dataset/352/online+retail>
-- Direct CSV source: <https://archive.ics.uci.edu/static/public/352/data.csv>
-- DOI: <https://doi.org/10.24432/C5BW33>
-- License listed by UCI: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Download date recorded for this source copy: 2026-12-07
-- Local raw CSV: `data/raw/retail_orders_raw.csv` (45,038,760 bytes)
-- Measured source dimensions: 541,909 rows × 8 columns
+- **Dataset name:** Online Retail (UCI Dataset ID 352)
+- **Original source:** Daqing Chen, UCI Machine Learning Repository — <https://archive.ics.uci.edu/dataset/352/online+retail>
+- **Direct CSV URL:** <https://archive.ics.uci.edu/static/public/352/data.csv>
+- **DOI:** <https://doi.org/10.24432/C5BW33>
+- **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Download date:** `2026-12-07`
+- **Local raw file size:** `45,038,760` bytes
+- **Raw SHA-256 checksum:** `a2f79bbdd4463df6db8a3f5a50b9c980ae8f645a370bf5e2c0d6097f9e817b05`
+- **Measured raw dimensions:** `541,909` rows × `8` columns
 
-Citation: Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33.
+Citation: Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C5BW33>.
 
-The raw CSV is retained unchanged for comparison and reproducibility. UCI's attribution and license information should be retained when redistributing the data.
+> Note: `data/raw/retail_orders_raw.csv` is ~45.0 MB (under GitHub's 100 MB limit) and is preserved unchanged in the repository. Should a fresh download ever be needed, fetch the UCI CSV from the direct source URL above and save it to `data/raw/retail_orders_raw.csv`.
 
-## Tools
+## Tools used
 
-- Python
-- pandas
-- NumPy
-- Jupyter Notebook
-
-The analysis uses tabular profiling rather than plots because transaction identifiers and categorical fields are high-cardinality.
+- Python `3.13.5`
+- pandas `3.1.2`
+- NumPy `2.5.5`
+- Jupyter (`nbconvert` / `ipykernel`)
 
 ## Repository structure
 
 ```text
-data/
-  raw/
-    retail_orders_raw.csv
-  cleaned/
-    retail_orders_clean.csv
-notebooks/
-  data_cleaning_validation.ipynb
-reports/
-  initial_data_profile.csv
-  cleaning_log.csv
-  validation_report.csv
-  before_after_summary.csv
-.gitignore
-README.md
-requirements.txt
+data-cleaning-structural-validation/
+├── data/
+│   ├── raw/
+│   │   └── retail_orders_raw.csv
+│   └── cleaned/
+│       └── retail_orders_clean.csv
+├── notebooks/
+│   └── data_cleaning_validation.ipynb
+├── reports/
+│   ├── initial_data_profile.csv
+│   ├── cleaning_log.csv
+│   ├── validation_report.csv
+│   └── before_after_summary.csv
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
 ## Cleaning methodology
 
-1. **Exact duplicates:** Remove duplicate rows only when every source field matches; retain the first record. No fuzzy matching is used.
-2. **Column names and types:** Map the eight documented source columns to `snake_case`; store identifiers and text as nullable strings, `CustomerID` as nullable `Int64`, `Quantity` as an integer, `UnitPrice` as numeric pound sterling per item (the UCI variable description), and `InvoiceDate` as a parsed datetime.
-3. **Dates:** Parse strictly using the observed `%m/%d/%Y %H:%M` source format. Invalid dates raise an error instead of being silently coerced.
-4. **Text:** Strip leading and trailing whitespace from `Description` only. Preserve internal spaces, spelling, and capitalization because no canonical product mapping is supplied.
-5. **Categories and unusual numeric values:** Preserve country labels, including `Unspecified`. Keep negative quantities, zero prices, and statistical outliers; they may be valid returns, cancellations, adjustments, free items, or large transactions. No unsupported business ranges or category equivalences are invented.
-6. **Missing values:** Preserve missing `Description` and `CustomerID`; do not impute or drop transactions because of missingness. Forty-three missing `CustomerID` cells occurred on duplicate copies and disappear only when those exact duplicate rows are removed.
-7. **Negative prices:** Preserve two negative `UnitPrice` records. Their source description is `Adjust bad debt`, but the dataset does not establish a price-specific business rule; these records are explicitly marked `REVIEW` in the validation report.
+### Duplicate handling
 
-The cleaning log distinguishes rows affected, content values changed, type conversions, column-label changes, rows removed, and missing cells removed with duplicate rows. Counts for separate rules can overlap.
+- Exact duplicates across all 8 raw columns are detected (`5,268` duplicate copies spanning `4,879` duplicate groups and `10,147` participating rows) and removed with `keep="first"`, leaving `536,641` rows.
+- Legitimate repeated patterns—such as multiple line items within an invoice (`20,053` multi-line invoices) and repeat customer-SKU purchases (`66,082` pairs)—are preserved.
 
-## Actual run results
+### Missing-value decisions
+
+- **`Description` (`1,454` raw / `1,454` retained missing):** **Preserved** (`<NA>`). Every missing-description row has `UnitPrice = 0` and missing `CustomerID`; `174` associated `StockCode`s map to multiple distinct descriptions elsewhere and `112` never appear with text, so imputation would fabricate product labels and deletion would drop inventory records.
+- **`CustomerID` (`135,080` raw / `135,037` retained missing):** **Preserved** (`<NA>`). Zero invoices contain mixed `CustomerID` presence for intra-invoice backfill, and deleting `24.93%` of transactions would severely distort order counts. The `43` missing `CustomerID` reduction occurred strictly because those `43` missing cells were part of exact duplicate rows removed by `DUP-001`.
+
+### Format standardization
+
+- **Column headers (`SCHEMA-001`):** Normalized the `8` mixed-case headers (`InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, `CustomerID`, `Country`) to `snake_case`.
+- **Whitespace (`TEXT-001`, `TEXT-002`):** Stripped leading/trailing whitespace on `description` (`112,371` retained rows changed) and collapsed consecutive internal spaces (`\s+` -> `' '`, `19,800` retained post-strip rows changed; `5,019` overlap -> `127,152` net unique `description` cells changed), eliminating `20` whitespace-only duplicate product strings (`4,224` -> `4,204` distinct values including `<NA>`) with `0` new duplicate-row collisions.
+- **Identifier capitalization (`CASE-001`):** Verified all `112` mixed-case `StockCode` pairs (e.g., `85123a` -> `85123A`, `m` -> `M`) refer to identical products and standardized those `1,943` rows to uppercase (`4,070` -> `3,958` distinct codes). Preserved the `5` consistently lowercase `gift_0001_*` voucher codes (`34` rows) because they have no uppercase counterpart.
+- **Dates (`TYPE-002`):** Verified 100% match against `M/D/YYYY H:MM` (`month` in `1..12`, `day` in `1..31`), parsed strictly with `%m/%d/%Y %H:%M`, stored as `datetime64[us]`, and serialized unambiguously as `YYYY-MM-DD HH:MM:SS`.
+- **Numeric formats & storage types (`TYPE-001`, `TYPE-003`):** Cast `invoice_no`, `stock_code`, `description`, and `country` to pandas nullable `string`; verified non-null `customer_id` values are exact integers and cast to nullable `Int64` (removing `.0` decimal formatting); kept `quantity` as `int64` and `unit_price` as `float64`.
+- **Units, currency, and preserved domain anomalies:** Documented `UnitPrice` in **Pound Sterling (£)** per item and `Quantity` as item count per line; preserved `description` mixed casing (avoiding corruption of units like `125g`, `40x40cm`), all `38` `country` labels (including `Unspecified`, `EIRE`, `RSA`, `USA`, `European Community`, `Channel Islands`), `C`-prefixed cancellations, `A`-prefixed bad-debt adjustments (`A563185`..`A563187`), negative quantities (`10,587` retained), zero/sub-penny prices (`2,510` / `4` retained), and `?`/`??`/`???` zero-price warehouse placeholders (`55` retained).
+
+## Validation
+
+Programmatic checks in [notebooks/data_cleaning_validation.ipynb](notebooks/data_cleaning_validation.ipynb) verify all structural, schema, type, date, numeric-finiteness, text/SKU standardization, missingness, empty-string/placeholder accounting, row reconciliation, CSV round-trip (`data/cleaned/retail_orders_clean.csv` reloaded and compared cell-by-cell), cleaning-log reconciliation, profile completeness, and raw SHA-256 integrity constraints.
+
+Two negative `UnitPrice` rows (`A563186`, `A563187`, `Adjust bad debt`, `-11062.06` GBP) remain visibly flagged as **`REVIEW`** in `reports/validation_report.csv` and `reports/cleaning_log.csv` rather than being marked `PASS` or altered without an accounting policy.
+
+## Actual results
 
 | Measure | Result |
 |---|---:|
-| Source rows / columns | 541,909 / 8 |
-| Clean rows / columns | 536,641 / 8 |
-| Exact duplicate rows detected and removed | 5,268 |
-| Missing cells before cleaning | 136,534 |
-| Missing cells in cleaned data | 136,491 |
-| Missing cells removed with duplicate copies | 43 |
-| Missing values imputed | 0 |
-| Description values trimmed | 112,371 |
-| Non-missing values converted to the documented storage types | 3,083,355 |
-| Column labels normalized | 8 |
-| Validation status | 13 passed, 0 failed, 1 review |
+| Raw rows / columns | `541,909` / `8` |
+| Cleaned rows / columns | `536,641` / `8` |
+| Exact duplicate rows detected & removed | `5,268` (across `4,879` groups) |
+| Missing cells before / after cleaning | `136,534` / `136,491` (`43` removed only via duplicate deletion) |
+| Missing values imputed | `0` |
+| Column labels normalized | `8` |
+| `description` boundary trims (`TEXT-001`) | `112,371` |
+| `description` internal-space collapses (`TEXT-002`) | `19,800` (`127,152` net unique `description` cells changed) |
+| Confirmed `stock_code` case standardizations (`CASE-001`) | `1,943` (across `112` SKU pairs) |
+| Total net distinct content cells changed | `129,095` |
+| Non-missing cells converted to target dtypes | `3,083,355` |
+| Validation checks | `14 PASSED`, `1 REVIEW`, `0 FAILED` |
+| Cleaning log entries | `16` |
+| Initial profile records | `38,724` |
 
-The 14th validation item is a review flag for the two negative unit prices; it is not reported as passed. Remaining missing values are expected and documented. See the generated reports and executed notebook for per-column detail.
+## How to reproduce the project
 
-## Validation and reports
-
-- `reports/initial_data_profile.csv` records source metadata, dimensions, data types, missing counts and percentages, cardinality, numerical descriptive statistics, complete nominal-field frequencies, IQR screening, and suspicious-value counts.
-- `reports/cleaning_log.csv` records the rule, rationale, measured counts, before/after conditions, and status for every applied transformation or documented preservation decision.
-- `reports/validation_report.csv` gives each check's expected condition, measured result, status, and explanation. Statuses are `PASS`, `FAIL`, or `REVIEW`; the notebook fails on failed checks and keeps unresolved business interpretation visible.
-- `reports/before_after_summary.csv` reconciles row counts, missingness, types, cardinality, numerical ranges, and transformation counts.
-
-The notebook verifies no exact duplicates remain, expected schema and dtypes, valid dates, finite numeric values with source-observed ranges preserved, documented missingness, exact row-count reconciliation, cleaning-log counts, CSV round-trip values, profile frequency totals, and unchanged raw-file SHA-256.
-
-## Reproduce
-
-Use Python 3.10 or newer from the repository root:
+Using Python `3.10+` from the repository root (on Windows PowerShell, use `py` if `python` is not mapped on `PATH`):
 
 ```powershell
-python -m venv .venv
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m jupyter nbconvert --to notebook --execute --inplace notebooks/data_cleaning_validation.ipynb
 ```
 
-Alternatively, open the notebook in Jupyter and run all cells. The notebook reads the raw CSV and regenerates the cleaned CSV and four reports. It does not write to the raw data file.
-
-## Deliverables
-
-- `data/raw/retail_orders_raw.csv` — preserved UCI source.
-- `data/cleaned/retail_orders_clean.csv` — cleaned transactions.
-- `notebooks/data_cleaning_validation.ipynb` — executed profiling, decisions, cleaning, comparisons, and validation.
-- `reports/initial_data_profile.csv`
-- `reports/cleaning_log.csv`
-- `reports/validation_report.csv`
-- `reports/before_after_summary.csv`
+Executing the notebook regenerates `data/cleaned/retail_orders_clean.csv` and all four CSV reports in `reports/` while leaving `data/raw/retail_orders_raw.csv` untouched.
