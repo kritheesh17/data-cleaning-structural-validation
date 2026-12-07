@@ -1,0 +1,50 @@
+Metric,Column,Before,After,Difference,Unit,Explanation
+row_count,all,541909,536641,-5268,rows,Only exact duplicate copies were removed.
+column_count,all,8,8,0,columns,All 8 source fields remain under normalized snake_case names.
+exact_duplicate_rows,all,5268,0,-5268,rows,Exact duplicate copies removed; no fuzzy matching.
+total_missing_values,all,136534,136491,-43,cells,43 missing CustomerID cells left only with removed duplicate rows; remaining nulls preserved.
+rows_removed,all,0,5268,5268,rows,All removed rows are exact duplicates.
+missing_cells_removed_with_duplicate_rows,customer_id,0,43,43,cells,Missing cells removed strictly as part of exact duplicate removal.
+content_values_changed_net,description; stock_code,0,129095,129095,cells,"Net distinct cell modifications: 127,152 description whitespace normalizations + 1,943 confirmed stock_code uppercasings."
+description_boundary_whitespace_trimmed,description,0,112371,112371,cells,Leading/trailing whitespace stripped on retained rows.
+description_internal_whitespace_collapsed,description,0,19800,19800,cells,"Consecutive internal spaces collapsed to a single space on retained rows (5,019 overlap with boundary trims)."
+stock_code_confirmed_case_standardized,stock_code,0,1943,1943,cells,Confirmed mixed-case StockCodes (112 codes) standardized to uppercase.
+non_missing_values_type_converted,all,0,3083355,3083355,cells,"String, datetime, and nullable Int64 storage conversions."
+column_labels_normalized,all,0,8,8,labels,Source PascalCase names mapped to snake_case.
+negative_unit_price_rows,unit_price,2,2,0,rows,Preserved unchanged; flagged REVIEW for accounting policy.
+zero_unit_price_rows,unit_price,2515,2510,-5,rows,Preserved; 5 copies removed via exact deduplication.
+sub_penny_unit_price_rows,unit_price,4,4,0,rows,Exact 0.001 precision preserved.
+negative_quantity_rows,quantity,10624,10587,-37,rows,Preserved as cancellations and zero-price adjustments; 37 copies removed via exact deduplication.
+description_boundary_whitespace_rows,description,113452,0,-113452,rows,All boundary whitespace eliminated.
+description_internal_multispace_rows,description,19971,0,-19971,rows,All consecutive internal whitespace eliminated.
+stock_code_confirmed_lowercase_rows,stock_code,1943,0,-1943,rows,All 112 confirmed lowercase SKU variants standardized to uppercase.
+country_unspecified_rows,country,446,442,-4,rows,Preserved literal source label; 4 copies removed via exact deduplication.
+description_non_alnum_placeholder_rows,description,55,55,0,rows,"Warehouse check markers (?, ??, ???) preserved and accounted for."
+missing_values,invoice_no,0,0,0,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,invoice_no,25900,25900,0,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,invoice_no,str,string,not directly comparable,dtype,Explicit type standardization.
+missing_values,stock_code,0,0,0,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,stock_code,4070,3958,-112,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,stock_code,str,string,not directly comparable,dtype,Explicit type standardization.
+missing_values,description,1454,1454,0,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,description,4224,4204,-20,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,description,str,string,not directly comparable,dtype,Explicit type standardization.
+missing_values,quantity,0,0,0,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,quantity,722,722,0,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,quantity,int64,int64,not directly comparable,dtype,Explicit type standardization.
+missing_values,invoice_date,0,0,0,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,invoice_date,23260,23260,0,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,invoice_date,str,datetime64[us],not directly comparable,dtype,Explicit type standardization.
+missing_values,unit_price,0,0,0,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,unit_price,1630,1630,0,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,unit_price,float64,float64,not directly comparable,dtype,Explicit type standardization.
+missing_values,customer_id,135080,135037,-43,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,customer_id,4373,4373,0,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,customer_id,float64,Int64,not directly comparable,dtype,Explicit type standardization.
+missing_values,country,0,0,0,cells,Missingness preserved except on exact duplicate rows removed.
+unique_values_including_missing,country,38,38,0,distinct values,StockCode (-112) and Description (-20) cardinality drops reflect confirmed normalization.
+data_type,country,str,string,not directly comparable,dtype,Explicit type standardization.
+min,quantity,-80995,-80995,0,source numeric units,Extrema preserved without unsupported cutoff thresholds.
+max,quantity,80995,80995,0,source numeric units,Extrema preserved without unsupported cutoff thresholds.
+min,unit_price,-11062.06,-11062.06,0.0,source numeric units,Extrema preserved without unsupported cutoff thresholds.
+max,unit_price,38970.0,38970.0,0.0,source numeric units,Extrema preserved without unsupported cutoff thresholds.
