@@ -1,0 +1,42 @@
+Metric,Column,Before,After,Difference,Unit,Explanation
+row_count,all,541909,536641,-5268,rows,Only exact duplicate copies were removed.
+column_count,all,8,8,0,columns,All source fields remain under normalized labels.
+exact_duplicate_rows,all,5268,0,-5268,rows,Exact duplicate copies removed; no fuzzy matching.
+total_missing_values,all,136534,136491,-43,cells,The 43-cell reduction occurs only on duplicate rows removed; remaining missing values are preserved.
+rows_removed,all,0,5268,5268,rows,All removed rows are accounted for as exact duplicates.
+missing_cells_removed_with_duplicate_rows,CustomerID,0,43,43,cells,Missing cells were removed only with exact duplicate copies.
+content_values_changed,description,0,112371,112371,cells,Outer whitespace removed; internal text and case unchanged.
+non_missing_values_type_converted,all,0,3083355,3083355,cells,"String, date, and nullable customer-ID representation conversions; source values retained."
+column_labels_normalized,all,0,8,8,labels,Original source names mapped to snake_case.
+negative_unit_price_rows,unit_price,2,2,0,rows,Preserved unchanged; interpretation remains flagged for review.
+zero_unit_price_rows,unit_price,2515,2510,-5,rows,Preserved; no zero-price constraint was assumed.
+negative_quantity_rows,quantity,10624,10587,-37,rows,Preserved as potential returns/cancellations.
+description_boundary_whitespace_rows,description,113452,0,-113452,rows,Boundary whitespace removed from retained non-missing values.
+missing_values,invoice_no,0,0,0,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,invoice_no,25900,25900,0,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,invoice_no,str,string,not directly comparable,dtype,Type changes are documented representation conversions.
+missing_values,stock_code,0,0,0,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,stock_code,4070,4070,0,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,stock_code,str,string,not directly comparable,dtype,Type changes are documented representation conversions.
+missing_values,description,1454,1454,0,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,description,4224,4212,-12,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,description,str,string,not directly comparable,dtype,Type changes are documented representation conversions.
+missing_values,quantity,0,0,0,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,quantity,722,722,0,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,quantity,int64,int64,not directly comparable,dtype,Type changes are documented representation conversions.
+missing_values,invoice_date,0,0,0,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,invoice_date,23260,23260,0,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,invoice_date,str,datetime64[us],not directly comparable,dtype,Type changes are documented representation conversions.
+missing_values,unit_price,0,0,0,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,unit_price,1630,1630,0,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,unit_price,float64,float64,not directly comparable,dtype,Type changes are documented representation conversions.
+missing_values,customer_id,135080,135037,-43,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,customer_id,4373,4373,0,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,customer_id,float64,Int64,not directly comparable,dtype,Type changes are documented representation conversions.
+missing_values,country,0,0,0,cells,Missingness preserved except on exact duplicate copies removed.
+unique_values_including_missing,country,38,38,0,distinct values,Cardinality may change when duplicate rows are removed or Description whitespace is trimmed.
+data_type,country,str,string,not directly comparable,dtype,Type changes are documented representation conversions.
+min,quantity,-80995,-80995,0,source numeric units,No unsupported business range was imposed.
+max,quantity,80995,80995,0,source numeric units,No unsupported business range was imposed.
+min,unit_price,-11062.06,-11062.06,0.0,source numeric units,No unsupported business range was imposed.
+max,unit_price,38970.0,38970.0,0.0,source numeric units,No unsupported business range was imposed.
